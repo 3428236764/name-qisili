@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>齐司礼 · 个性化AI</title>
+<style>
+/* ============================================================
+   灵族设计师风格 - 齐司礼/Sariel 主题
+   代表色：青色 · 代表花：昙花
+   ============================================================ */
+:root {
+  --cyan: #0d9488;
+  --cyan-light: #14b8a6;
+  --cyan-dark: #0b6e66;
+  --cyan-glow: rgba(13,148,136,0.25);
+  --bg-deep: #080c10;
+  --bg-surface: #0f1720;
+  --bg-card: #151d28;
+  --cream: #e8e0cc;
+  --cream-dim: #b8b0a0;
+  --white: #f5f2ea;
+  --text: #e0d8cc;
+  --text-light: #8a8578;
+  --bubble-user: #1a2838;
+  --bubble-ai: #111b26;
+  --border: #1e2a36;
+  --border-accent: #1a3a38;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --radius: 16px;
+}
+
+* {
+  margin: 0; padding: 0; box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'Songti SC', 'SimSun', 'Microsoft YaHei', serif;
+  background: var(--bg-deep);
+  background-image:
+    radial-gradient(ellipse at 30% 15%, rgba(13,148,136,0.08) 0%, transparent 55%),
+    radial-gradient(ellipse at 70% 70%, rgba(13,148,136,0.05) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 100%, rgba(232,224,204,0.02) 0%, transparent 40%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+
+/* 主容器 */
+.app {
+  width: 100%;
+  max-width: 960px;
+  height: 95vh;
+  max-height: 900px;
+  background: linear-gradient(180deg, #0f1720 0%, #0c131c 40%, #0a1018 100%);
+  border-radius: 20px;
+  box-shadow: 0 0 60px rgba(13,148,136,0.08), 0 8px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.03);
+  border: 1px solid var(--border-accent);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* 顶部导航 */
+.header {
+  background: linear-gradient(135deg, #0d3834 0%, #0f3d38 30%, #0c2a28 100%);
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(13,148,136,0.35);
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan-light), transparent);
+  opacity: 0.5;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.avatar {
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0d3834, #115550);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  border: 1.5px solid rgba(13,148,136,0.5);
+  box-shadow: 0 2px 16px rgba(13,148,136,0.2);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.avatar img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.header-info h1 {
+  color: var(--cyan-light);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  font-family: 'Noto Serif SC', 'STSong', serif;
+}
+.header-info span {
+  color: #6b9088;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.btn-icon {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04);
+  color: #8ab8b0;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-icon:hover { background: rgba(13,148,136,0.15); border-color: var(--cyan); color: var(--cyan-light); }
+.btn-icon.active { background: var(--cyan-dark); border-color: var(--cyan); color: #fff; }
+
+/* 主体区域 */
+.main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* 聊天区 */
+.chat-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-behavior: smooth;
+}
+.chat-messages::-webkit-scrollbar { width: 5px; }
+.chat-messages::-webkit-scrollbar-track { background: transparent; }
+.chat-messages::-webkit-scrollbar-thumb { background: #1e2e30; border-radius: 3px; }
+
+/* 消息气泡 */
+.msg {
+  display: flex;
+  gap: 10px;
+  max-width: 80%;
+  animation: fadeIn 0.35s ease;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.msg.user { align-self: flex-end; flex-direction: row-reverse; }
+.msg.ai { align-self: flex-start; }
+.msg-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+}
+.msg.user .msg-avatar { background: #1a3040; border: 1px solid #2a5060; }
+.msg.ai .msg-avatar {
+  background: linear-gradient(135deg, #0d3834, #115550);
+  border: 1px solid rgba(13,148,136,0.45);
+  overflow: hidden;
+}
+.msg-bubble {
+  padding: 12px 16px;
+  border-radius: 16px;
+  line-height: 1.7;
+  font-size: 14px;
+  word-break: break-word;
+  position: relative;
+}
+.msg.user .msg-bubble {
+  background: var(--bubble-user);
+  border-bottom-right-radius: 4px;
+  color: #c8d6e0;
+  border: 1px solid #1e3240;
+}
+.msg.ai .msg-bubble {
+  background: var(--bubble-ai);
+  border-bottom-left-radius: 4px;
+  color: var(--text);
+  border: 1px solid rgba(13,148,136,0.18);
+}
+.msg.ai .msg-bubble::before {
+  content: '';
+  position: absolute;
+  left: -7px; top: 14px;
+  border: 7px solid transparent;
+  border-right-color: rgba(13,148,136,0.2);
+  border-left: 0;
+}
+.msg.ai .msg-bubble::after {
+  content: '';
+  position: absolute;
+  left: -6px; top: 15px;
+  border: 6px solid transparent;
+  border-right-color: var(--bubble-ai);
+  border-left: 0;
+}
+.msg-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 5px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.msg:hover .msg-actions { opacity: 1; }
+.btn-play {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-accent);
+  background: rgba(13,148,136,0.08);
+  cursor: pointer;
+  color: var(--cyan-light);
+  transition: all 0.2s;
+}
+.btn-play:hover { background: rgba(13,148,136,0.2); border-color: var(--cyan); }
+
+/* 输入区 */
+.input-area {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-accent);
+  background: var(--bg-surface);
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+.input-area textarea {
+  flex: 1;
+  resize: none;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  max-height: 120px;
+  line-height: 1.5;
+  background: #0c141e;
+  color: var(--text);
+  transition: border-color 0.25s;
+}
+.input-area textarea::placeholder { color: #3a4548; }
+.input-area textarea:focus { border-color: var(--cyan); }
+.btn-send {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(13,148,136,0.3);
+  background: linear-gradient(135deg, #0d3834, #115550);
+  color: var(--cyan-light);
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-send:hover {
+  transform: scale(1.06);
+  border-color: var(--cyan);
+  box-shadow: 0 4px 20px rgba(13,148,136,0.3);
+}
+.btn-send:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* 设置面板 */
+.settings-panel {
+  width: 300px;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-accent);
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  transition: width 0.3s, padding 0.3s;
+}
+.settings-panel.hidden { width: 0; padding: 0; overflow: hidden; border: none; }
+.settings-panel h3 {
+  font-size: 15px;
+  color: var(--cyan-light);
+  border-bottom: 1px solid var(--border-accent);
+  padding-bottom: 7px;
+  letter-spacing: 2px;
+  font-weight: 500;
+}
+.setting-group { display: flex; flex-direction: column; gap: 8px; }
+.setting-group label {
+  font-size: 12px;
+  color: var(--text-light);
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+.setting-group input[type="range"] {
+  width: 100%;
+  accent-color: var(--cyan);
+}
+.setting-group .range-val { font-size: 11px; color: var(--cyan-light); text-align: right; }
+.setting-group select {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+  background: #0c141e;
+  color: var(--text);
+  outline: none;
+  cursor: pointer;
+}
+.setting-group select:focus { border-color: var(--cyan); }
+
+.personality-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.personality-tag {
+  padding: 5px 14px;
+  border-radius: 14px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+  background: rgba(255,255,255,0.02);
+  color: var(--text-light);
+}
+.personality-tag.selected {
+  background: rgba(13,148,136,0.18);
+  color: var(--cyan-light);
+  border-color: var(--cyan-dark);
+}
+
+/* 音色上传 */
+.upload-area {
+  border: 1px dashed var(--border-accent);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s;
+  font-size: 13px;
+  color: var(--text-light);
+  background: rgba(255,255,255,0.01);
+}
+.upload-area:hover { border-color: var(--cyan); background: rgba(13,148,136,0.05); }
+
+/* 状态栏 */
+.status-bar {
+  padding: 6px 20px;
+  font-size: 11px;
+  color: var(--text-light);
+  text-align: center;
+  border-top: 1px solid rgba(255,255,255,0.04);
+  background: var(--bg-surface);
+  flex-shrink: 0;
+}
+
+/* 响应式 - 手机端 */
+@media (max-width: 768px) {
+  body { padding: 0; }
+  .app {
+    height: 100dvh; max-height: none; border-radius: 0;
+    box-shadow: none; border: none;
+  }
+
+  .header { padding: 10px 14px; }
+  .header-info h1 { font-size: 17px; letter-spacing: 2px; }
+  .header-info span { font-size: 10px; }
+  .avatar { width: 38px; height: 38px; font-size: 20px; }
+  .btn-icon { width: 32px; height: 32px; font-size: 15px; }
+
+  .chat-messages { padding: 14px; gap: 10px; }
+  .msg { max-width: 88%; }
+  .msg-avatar { width: 30px; height: 30px; font-size: 15px; }
+  .msg-bubble { padding: 10px 14px; font-size: 14px; border-radius: 14px; line-height: 1.7; }
+
+  .input-area { padding: 10px 14px; gap: 8px; }
+  .input-area textarea { font-size: 16px; padding: 10px 14px; border-radius: 12px; }
+  .btn-send { width: 40px; height: 40px; font-size: 17px; }
+
+  .settings-panel {
+    position: fixed; right: 0; top: 0; height: 100dvh;
+    z-index: 200; width: 85vw; max-width: 320px;
+    border-radius: 16px 0 0 16px;
+    box-shadow: -4px 0 30px rgba(0,0,0,0.5);
+    transition: transform 0.3s ease;
+    transform: translateX(0);
+  }
+  .settings-panel.hidden { transform: translateX(100%); width: 85vw; }
+
+  .settings-overlay {
+    position: fixed; inset: 0; z-index: 199;
+    background: rgba(0,0,0,0.5);
+    display: none;
+  }
+  .settings-overlay.show { display: block; }
+
+  .status-bar { padding: 4px 12px; font-size: 10px; }
+}
+
+@media (max-width: 400px) {
+  .header { padding: 8px 10px; }
+  .header-info h1 { font-size: 15px; }
+  .header-info span { display: none; }
+  .chat-messages { padding: 8px; }
+  .msg { max-width: 92%; }
+  .msg-bubble { padding: 8px 12px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ========== 顶部 ========== -->
+  <div class="header">
+    <div class="header-left">
+      <div class="avatar"><img src="/api/avatar" alt="avatar" onerror="this.style.display='none';this.parentElement.textContent='🌙'"></div>
+      <div class="header-info">
+        <h1>齐 司 礼</h1>
+        <span>灵族设计师 · 时尚界北极星</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn-icon" id="btnClear" title="清空对话">🗑️</button>
+      <button class="btn-icon" id="btnSettings" title="设置">⚙️</button>
+    </div>
+  </div>
+
+  <!-- ========== 主体 ========== -->
+  <div class="main">
+    <!-- 聊天区 -->
+    <div class="chat-container">
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <div class="input-area">
+        <textarea id="inputBox" rows="1" placeholder="跟齐司礼聊聊设计、人生，或是随便说点什么..."
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+        <button class="btn-send" id="btnSend" onclick="sendMessage()">▶</button>
+      </div>
+    </div>
+
+    <!-- 设置面板 -->
+    <div class="settings-panel hidden" id="settingsPanel">
+      <h3>性格调节</h3>
+      <div class="setting-group">
+        <label>温度 / 创造力 <span class="range-val" id="tempVal">0.8</span></label>
+        <input type="range" id="temperature" min="0" max="1.5" step="0.1" value="0.8"
+          oninput="document.getElementById('tempVal').textContent=this.value">
+      </div>
+      <div class="setting-group">
+        <label>回复长度</label>
+        <select id="replyLength">
+          <option value="short">简短</option>
+          <option value="normal" selected>适中</option>
+          <option value="long">详细</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <label>聊天风格</label>
+        <div class="personality-tags" id="styleTags">
+          <span class="personality-tag selected" data-style="normal">标准模式</span>
+          <span class="personality-tag" data-style="tsundere">傲娇模式</span>
+          <span class="personality-tag" data-style="sharp">毒舌点评</span>
+          <span class="personality-tag" data-style="gentle">温柔指引</span>
+        </div>
+      </div>
+
+      <h3>音色设置</h3>
+      <div class="setting-group">
+        <label>语音音色</label>
+        <div style="display:flex;gap:6px;">
+          <select id="voiceSelect" style="flex:1;">
+            <option value="default">齐司礼原声（需上传配音片段）</option>
+          </select>
+          <button id="btnDeleteVoice" class="btn-play" style="color:#e06060;border-color:#4a2828;display:none;"
+            onclick="deleteVoice()">🗑</button>
+        </div>
+        <span id="voiceModeHint" style="font-size:11px;color:#e06060;">⚠ 未检测到参考音频，当前为泛化声音</span>
+      </div>
+      <div class="upload-area" id="uploadArea">
+        🎙️ <b>点击上传齐司礼配音片段</b><br>
+        <span style="font-size:11px;">截取 3~10 秒角色语音 → 保存为 wav/mp3 → 上传到这里<br>上传后声音即克隆为齐司礼原声</span>
+        <input type="file" id="voiceFileInput" accept=".wav,.mp3,.flac,.ogg" style="display:none"
+          onchange="uploadVoice()">
+      </div>
+
+      <h3>知识领域</h3>
+      <div class="personality-tags">
+        <span class="personality-tag selected">📜 国学经典</span>
+        <span class="personality-tag selected">🇨🇳 中国历史</span>
+        <span class="personality-tag selected">🏛️ 世界历史</span>
+        <span class="personality-tag selected">🌍 旅游风物</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 状态栏 -->
+  <div class="status-bar" id="statusBar">✅ 就绪 · 齐司礼待命中</div>
+</div>
+
+<script>
+// ============================================================
+// 状态管理
+// ============================================================
+const state = {
+  messages: [],
+  temperature: 0.8,
+  replyLength: 'normal',
+  style: 'normal',
+  voiceId: 'default',
+  isGenerating: false,
+};
+
+// ============================================================
+// UI 交互元素引用
+// ============================================================
+const chatMessages = document.getElementById('chatMessages');
+const inputBox = document.getElementById('inputBox');
+const btnSend = document.getElementById('btnSend');
+const statusBar = document.getElementById('statusBar');
+
+// 自动调整输入框高度
+inputBox.addEventListener('input', () => {
+  inputBox.style.height = 'auto';
+  inputBox.style.height = Math.min(inputBox.scrollHeight, 120) + 'px';
+});
+
+// 设置面板切换逻辑
+const settingsPanel = document.getElementById('settingsPanel');
+const settingsBtn = document.getElementById('btnSettings');
+let settingsOverlay = null;
+
+function toggleSettings() {
+  const show = settingsPanel.classList.toggle('hidden');
+  settingsBtn.classList.toggle('active', !show);
+  if (!settingsOverlay) {
+    settingsOverlay = document.createElement('div');
+    settingsOverlay.className = 'settings-overlay';
+    settingsOverlay.addEventListener('click', toggleSettings);
+    document.body.appendChild(settingsOverlay);
+  }
+  settingsOverlay.classList.toggle('show', !show);
+}
+
+document.getElementById('btnSettings').addEventListener('click', toggleSettings);
+
+// 风格标签切换
+document.getElementById('styleTags').addEventListener('click', (e) => {
+  if (e.target.classList.contains('personality-tag')) {
+    document.querySelectorAll('#styleTags .personality-tag').forEach(t => t.classList.remove('selected'));
+    e.target.classList.add('selected');
+    state.style = e.target.dataset.style;
+  }
+});
+
+// 上传区域触发
+document.getElementById('uploadArea').addEventListener('click', () => {
+  document.getElementById('voiceFileInput').click();
+});
+
+// 清空对话
+document.getElementById('btnClear').addEventListener('click', () => {
+  state.messages = [];
+  msgIdCounter = 0;
+  for (const k of Object.keys(msgStore)) delete msgStore[k];
+  chatMessages.innerHTML = '';
+  const welcomeText = '……你来了。\n我是齐司礼，灵族，做过将军，现在是个设计师。\n时尚不是为了统一审美、区分你我，而是让所有人都能正视自己、接纳自己。\n\n有什么想聊的，直说就好。不过——如果问题太无聊，我可不会客气。';
+  addMessage('ai', welcomeText);
+  statusBar.textContent = '✅ 对话已清空';
+});
+
+// 温度设置
+document.getElementById('temperature').addEventListener('input', function() {
+  state.temperature = parseFloat(this.value);
+});
+
+// 播放按钮
+chatMessages.addEventListener('click', (e) => {
+  const btn = e.target.closest('.btn-play');
+  if (btn && btn.dataset.msgId) {
+    playTTS(btn.dataset.msgId);
+  }
+});
+
+// ============================================================
+// 构建风格前缀文本
+// ============================================================
+function getStylePrefix() {
+  switch (state.style) {
+    case 'tsundere': return '【本次对话请使用更加傲娇的语气，嘴上不饶人但实际很关心对方，多点口是心非的回应】';
+    case 'sharp': return '【本次对话请使用更加毒舌犀利的语气，从专业角度毫不留情地指出问题，但每一句批评都有理有据】';
+    case 'gentle': return '【本次对话请使用更加温柔深沉的语气，像一个洞察世事的精神导师，多说些通透而温暖的话】';
+    default: return '';
+  }
+}
+
+function getLengthHint() {
+  switch (state.replyLength) {
+    case 'short': return '【回复简洁，控制在100字以内，一针见血】';
+    case 'long': return '【回复详细深入，可以从设计、哲学、历史等角度展开论述】';
+    default: return '';
+  }
+}
+
+// ============================================================
+// 消息文本存储
+// ============================================================
+let msgIdCounter = 0;
+const msgStore = {};
+
+function storeMsg(id, text) {
+  msgStore[id] = text;
+  const keys = Object.keys(msgStore);
+  if (keys.length > 100) delete msgStore[keys[0]];
+}
+
+// ============================================================
+// 添加消息到聊天区域
+// ============================================================
+function addMessage(role, text) {
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const avatarContent = role === 'user'
+    ? '✨'
+    : '<img src="/api/avatar" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.style.display=\'none\';this.parentElement.textContent=\'🌙\'">';
+  const msgId = 'msg-' + (++msgIdCounter);
+  div.dataset.msgId = msgId;
+  storeMsg(msgId, text);
+  div.innerHTML = `
+    <div class="msg-avatar">${avatarContent}</div>
+    <div>
+      <div class="msg-bubble">${escapeHtml(text)}</div>
+      ${role === 'ai' && text ? `<div class="msg-actions"><button class="btn-play" data-msg-id="${msgId}">🔊 播放</button></div>` : ''}
+    </div>`;
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  return div;
+}
+
+// 流式追加 AI 文本
+let streamTarget = null;
+let streamMsgId = null;
+function appendStream(text) {
+  if (!streamTarget) {
+    streamMsgId = 'msg-' + (++msgIdCounter);
+    streamTarget = addMessage('ai', '');
+    streamTarget.dataset.msgId = streamMsgId;
+    streamTarget.querySelector('.msg-bubble').textContent = '';
+  }
+  const bubble = streamTarget.querySelector('.msg-bubble');
+  bubble.textContent += text;
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function finalizeStream(fullText) {
+  if (streamTarget) {
+    const bubble = streamTarget.querySelector('.msg-bubble');
+    bubble.innerHTML = escapeHtml(fullText);
+    const msgId = streamMsgId;
+    storeMsg(msgId, fullText);
+    const actionsDiv = document.createElement('div');
+    actionsDiv.className = 'msg-actions';
+    const btn = document.createElement('button');
+    btn.className = 'btn-play';
+    btn.dataset.msgId = msgId;
+    btn.textContent = '🔊 重播';
+    actionsDiv.appendChild(btn);
+    bubble.parentElement.appendChild(actionsDiv);
+    streamTarget = null;
+    streamMsgId = null;
+  }
+}
+
+function escapeHtml(text) {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\n/g, '<br>');
+}
+
+// ============================================================
+// 发送消息并请求后端聊天接口
+// ============================================================
+async function sendMessage() {
+  const text = inputBox.value.trim();
+  if (!text || state.isGenerating) return;
+
+  initAudio();
+  inputBox.value = '';
+  inputBox.style.height = 'auto';
+  state.isGenerating = true;
+  btnSend.disabled = true;
+  statusBar.textContent = '💭 齐司礼正在思考...';
+
+  addMessage('user', text);
+
+  const contextMessages = state.messages.slice(-10).concat([
+    { role: 'user', content: getStylePrefix() + getLengthHint() + text }
+  ]);
+
+  try {
+    const resp = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: contextMessages,
+        temperature: state.temperature,
+        max_tokens: state.replyLength === 'long' ? 4096 : state.replyLength === 'short' ? 512 : 2048,
+      }),
+    });
+
+    if (!resp.ok) {
+      const err = await resp.text();
+      throw new Error(`API error ${resp.status}: ${err}`);
+    }
+
+    stopTTS();
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let fullText = '';
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          const data = line.slice(6);
+          if (data === '[DONE]') continue;
+          try {
+            const json = JSON.parse(data);
+            if (json.text) {
+              fullText += json.text;
+              appendStream(json.text);
+            }
+            if (json.error) {
+              addMessage('ai', `❌ 出错了：${json.error}`);
+            }
+          } catch (e) {}
+        }
+      }
+    }
+
+    finalizeStream(fullText);
+    if (fullText.trim()) {
+      fetchTTSAndPlay(fullText.trim());
+    }
+    state.messages.push({ role: 'user', content: text });
+    state.messages.push({ role: 'assistant', content: fullText });
+    statusBar.textContent = '✅ 就绪';
+
+  } catch (err) {
+    addMessage('ai', `❌ 连接失败：${err.message}`);
+    statusBar.textContent = '❌ 连接错误';
+  } finally {
+    state.isGenerating = false;
+    btnSend.disabled = false;
+    inputBox.focus();
+  }
+}
+
+// ============================================================
+// TTS：整段文本 → 一个音频文件 → Web Audio 播放
+// ============================================================
+let audioCtx = null;
+let currentSource = null;
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function stopTTS() {
+  if (currentSource) {
+    try { currentSource.stop(); } catch (e) {}
+    currentSource = null;
+  }
+}
+
+async function fetchTTSAndPlay(text) {
+  if (!text || !text.trim()) return;
+  stopTTS();
+  initAudio();
+  statusBar.textContent = '🔊 生成语音中...';
+  try {
+    const resp = await fetch('/api/tts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: text.trim(), voice_id: state.voiceId }),
+    });
+    if (!resp.ok) throw new Error(await resp.text());
+    const data = await resp.json();
+
+    const audioResp = await fetch(data.url);
+    const buf = await audioResp.arrayBuffer();
+    const audioBuffer = await audioCtx.decodeAudioData(buf);
+    const source = audioCtx.createBufferSource();
+    source.buffer = audioBuffer;
+    source.connect(audioCtx.destination);
+    source.onended = () => {
+      currentSource = null;
+      statusBar.textContent = '✅ 就绪';
+    };
+    currentSource = source;
+    source.start();
+    statusBar.textContent = '🔊 播放中...';
+  } catch (err) {
+    console.error('TTS error:', err);
+    statusBar.textContent = '❌ TTS 失败：' + err.message;
+  }
+}
+
+// ============================================================
+// 重播按钮
+// ============================================================
+async function playTTS(msgId) {
+  const text = msgStore[msgId];
+  if (!text || !text.trim()) {
+    statusBar.textContent = '❌ 消息文本为空';
+    return;
+  }
+  initAudio();
+  fetchTTSAndPlay(text);
+}
+
+// ============================================================
+// 音色上传逻辑
+// ============================================================
+async function uploadVoice() {
+  const file = document.getElementById('voiceFileInput').files[0];
+  if (!file) return;
+
+  statusBar.textContent = '📤 上传音色文件中...';
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const resp = await fetch('/api/voice/upload', {
+      method: 'POST',
+      body: formData,
+    });
+    if (!resp.ok) throw new Error(await resp.text());
+    const data = await resp.json();
+    const sel = document.getElementById('voiceSelect');
+    const opt = document.createElement('option');
+    opt.value = data.id;
+    opt.textContent = data.name;
+    sel.appendChild(opt);
+    sel.value = data.id;
+    state.voiceId = data.id;
+    document.getElementById('voiceModeHint').textContent = '✅ 已启用音色克隆！语音将复刻上传的声线';
+    document.getElementById('voiceModeHint').style.color = '#14b8a6';
+    statusBar.textContent = `✅ 音色克隆已就绪 — "${file.name}"`;
+  } catch (err) {
+    statusBar.textContent = '❌ 上传失败：' + err.message;
+  }
+}
+
+// ============================================================
+// 加载可用音色列表
+// ============================================================
+async function loadVoices() {
+  try {
+    const resp = await fetch('/api/voices');
+    const voices = await resp.json();
+    const sel = document.getElementById('voiceSelect');
+    // 保留默认选项，清除其余
+    while (sel.options.length > 1) sel.remove(1);
+    // 追加自定义音色（跳过 id=default 的默认项）
+    voices.forEach(v => {
+      if (v.id === 'default') return;
+      const opt = document.createElement('option');
+      opt.value = v.id;
+      opt.textContent = v.name;
+      sel.appendChild(opt);
+    });
+    const hint = document.getElementById('voiceModeHint');
+    const hasCloneVoice = voices.some(v => v.description.includes('音色克隆'));
+    if (hasCloneVoice) {
+      hint.textContent = '✅ 已启用音色克隆！语音将复刻参考音频的声线';
+      hint.style.color = '#14b8a6';
+    }
+  } catch (e) {}
+}
+
+document.getElementById('voiceSelect').addEventListener('change', function() {
+  state.voiceId = this.value;
+  const delBtn = document.getElementById('btnDeleteVoice');
+  delBtn.style.display = (this.value === 'default') ? 'none' : '';
+});
+
+async function deleteVoice() {
+  const voiceId = state.voiceId;
+  if (voiceId === 'default') return;
+  if (!confirm('确定要删除这个音色吗？')) return;
+
+  try {
+    const resp = await fetch(`/api/voice/${voiceId}`, { method: 'DELETE' });
+    if (!resp.ok) throw new Error(await resp.text());
+    const sel = document.getElementById('voiceSelect');
+    const opt = sel.querySelector(`option[value="${voiceId}"]`);
+    if (opt) opt.remove();
+    sel.value = 'default';
+    state.voiceId = 'default';
+    document.getElementById('btnDeleteVoice').style.display = 'none';
+    document.getElementById('voiceModeHint').textContent = '⚠ 未检测到参考音频，当前为泛化声音';
+    document.getElementById('voiceModeHint').style.color = '#e06060';
+    statusBar.textContent = '✅ 音色已删除';
+  } catch (err) {
+    statusBar.textContent = '❌ 删除失败：' + err.message;
+  }
+}
+
+// ============================================================
+// 初始化入口
+// ============================================================
+loadVoices();
+addMessage('ai', '……你来了。\n我是齐司礼，灵族，做过将军，现在是个设计师。\n时尚不是为了统一审美、区分你我，而是让所有人都能正视自己、接纳自己。\n\n有什么想聊的，直说就好。不过——如果问题太无聊，我可不会客气。');
+inputBox.focus();
+</script>
+
+</body>
+</html>
