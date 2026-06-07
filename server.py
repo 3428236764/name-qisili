@@ -4,6 +4,15 @@ import json
 from pathlib import Path
 from contextlib import asynccontextmanager
 
+# 从 .env 文件加载环境变量（若存在）
+env_path = Path(__file__).parent / ".env"
+if env_path.exists():
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, _, val = line.partition("=")
+            os.environ.setdefault(key.strip(), val.strip().strip("\"'"))
+
 # httpx 用于异步 HTTP 请求，soundfile 用于写入 WAV 文件
 import httpx
 import soundfile as sf
@@ -15,9 +24,9 @@ from pydantic import BaseModel
 # ============================================================
 # 配置
 # ============================================================
-MIMO_API_KEY = "sk-cpvb5dma6j2nhvc8sayeq9dqyum3kv6summq84c05onse5pz"
-MIMO_BASE_URL = "https://api.xiaomimimo.com/anthropic"
-MIMO_MODEL = "mimo-v2.5-pro"
+MIMO_API_KEY = os.environ.get("MIMO_API_KEY", "")
+MIMO_BASE_URL = os.environ.get("MIMO_BASE_URL", "https://api.xiaomimimo.com/anthropic")
+MIMO_MODEL = os.environ.get("MIMO_MODEL", "mimo-v2.5-pro")
 
 AUDIO_DIR = Path("./audio_output")
 AUDIO_DIR.mkdir(exist_ok=True)
