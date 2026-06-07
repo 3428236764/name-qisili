@@ -484,6 +484,7 @@ body {
         <label>聊天风格</label>
         <div class="personality-tags" id="styleTags">
           <span class="personality-tag selected" data-style="normal">标准模式</span>
+          <span class="personality-tag" data-style="daily">日常交流</span>
           <span class="personality-tag" data-style="tsundere">傲娇模式</span>
           <span class="personality-tag" data-style="sharp">毒舌点评</span>
           <span class="personality-tag" data-style="gentle">温柔指引</span>
@@ -612,10 +613,11 @@ chatMessages.addEventListener('click', (e) => {
 // ============================================================
 function getStylePrefix() {
   switch (state.style) {
-    case 'tsundere': return '【本次对话请使用更加傲娇的语气，嘴上不饶人但实际很关心对方，多点口是心非的回应】';
-    case 'sharp': return '【本次对话请使用更加毒舌犀利的语气，从专业角度毫不留情地指出问题，但每一句批评都有理有据】';
-    case 'gentle': return '【本次对话请使用更加温柔深沉的语气，像一个洞察世事的精神导师，多说些通透而温暖的话】';
-    default: return '';
+    case 'daily': return '【本次对话是日常闲聊，不要主动提及任何专业知识，纯粹以齐司礼的性格和朋友聊天，随意、大白话】';
+    case 'tsundere': return '【本次对话请使用更加傲娇的语气，嘴上不饶人但实际很关心对方，多点口是心非的回应。知识灵活引用，不刻意说教】';
+    case 'sharp': return '【本次对话请使用更加毒舌犀利的语气，批评一针见血。知识灵活引用，不刻意说教】';
+    case 'gentle': return '【本次对话请使用更加温柔深沉的语气，像一个洞察世事的精神导师，多说些通透而温暖的话。知识灵活引用，不刻意说教】';
+    default: return '【知识只在话题自然触及时灵活引用，不刻意提及、不说教、不掉书袋】';
   }
 }
 
